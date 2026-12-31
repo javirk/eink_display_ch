@@ -1,0 +1,104 @@
+dashboard:
+  background: assets/static.png
+  debug: false
+  update_interval: 10
+  sleep:
+    start: "00:00"
+    end: "05:00"
+
+fonts:
+  font:
+    path: assets/Font.ttc
+    size: 24
+  carlito24:
+    path: assets/fonts/carlito/Carlito-Regular.ttf
+    size: 24
+  cascadia24:
+    path: assets/fonts/cascadia/CascadiaCode-Bold.ttf
+    size: 24
+  cascadia36:
+    path: assets/fonts/cascadia/CascadiaCode-Bold.ttf
+    size: 36
+  cascadia48:
+    path: assets/fonts/cascadia/CascadiaCode-Bold.ttf
+    size: 48
+  cascadia64:
+    path: assets/fonts/cascadia/CascadiaCode-Bold.ttf
+    size: 64
+
+sections:
+  - type: time
+    subsections:
+      hour:
+        position: [36, 40]
+        font: cascadia64
+        text_color: 255
+        format: "%H"
+        anchor: la
+      minute:
+        position: [125, 40]
+        font: cascadia64
+        text_color: 255
+        format: "%M"
+        anchor: la
+      date:
+        position: [300, 60]
+        font: cascadia36
+        text_color: 0
+        format: "%d/%m"
+        anchor: mm
+      weekday:
+        position: [300, 100]
+        font: cascadia24
+        text_color: 0
+        format: "%A"
+        anchor: mm
+
+  - type: weather
+    city: Zurich
+    refresh_interval:
+      minutes: 20
+    subsections:
+      current/temperature_2m:
+        position: [565, 86]
+        type: text
+        text_color: 0
+        font: cascadia48
+        anchor: rb
+      daily/temperature_2m_min:
+        position: [565, 100]
+        type: text
+        text_color: 0
+        font: cascadia24
+      daily/temperature_2m_max:
+        position: [485, 100]
+        type: text
+        text_color: 0
+        font: cascadia24
+      current/weather_code:
+        position: [635, 35]
+        size: [100, 100]
+        type: icon
+
+  - type: transport
+    refresh_interval:
+      minutes: 1
+    last_updated_margin: 10
+    subsections:
+      bus:
+        from: "Zürich, Bahnhofstrasse/HB"
+        to: "Zürich, Haldenegg"
+        label: "Bahnhofstrasse/HB → Haldenegg"
+        limit_connections: 3
+        position: [160, 175]
+        font: carlito24
+        size: [200, 220]
+        text_position: [210, 390]
+      train:
+        from: "Bern"
+        to: "Zürich HB"
+        limit_connections: 3
+        position: [490, 175]
+        font: carlito24
+        size: [200, 275]
+        text_position: [630, 390]

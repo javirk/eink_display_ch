@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Personal presets
+presets/bern.yaml
+
+# Third-party weather icons (download per README)
+assets/weather_icons/
+
+# Runtime & debug artifacts
+debug.png
+.lgd-nfy*
+
+# macOS metadata
+.DS_Store
+._*
