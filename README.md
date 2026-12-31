@@ -53,3 +53,40 @@ uv run --no-sync python main.py --debug
 ## Presets
 
 Dashboard layout, fonts, sleep schedule, weather city, and transport routes are configured in YAML files inside `presets/`. See `presets/default.yaml` for a full example.
+
+## Start on Boot (systemd)
+
+Ensure SPI is enabled on the Raspberry Pi (`sudo raspi-config` → Interface Options → SPI) and that the target user belongs to the `spi` and `gpio` groups (true by default for the standard Raspberry Pi user).
+
+Install and enable the systemd service with one command:
+
+```bash
+./systemd/install.sh
+```
+
+Or specify a preset name, YAML file, user, or custom service name:
+
+```bash
+./systemd/install.sh default
+./systemd/install.sh presets/my_city.yaml
+./systemd/install.sh presets/my_city.yaml --user pi --service-name eink-dashboard
+```
+
+The installer detects the repository path, virtual environment (`.venv`), and user automatically, validates the preset and dependencies, writes `/etc/systemd/system/eink-dashboard.service`, enables it on boot, starts it, and verifies that it stays running. Re-run the command anytime to switch presets.
+
+> **Note:** On Raspberry Pi OS, `time-sync.target` only waits for NTP if `systemd-time-wait-sync.service` is enabled (`sudo systemctl enable systemd-time-wait-sync.service`). Without it, the dashboard still starts and retries network/time updates automatically.
+
+Manage the service:
+
+```bash
+sudo systemctl status eink-dashboard
+sudo journalctl -u eink-dashboard -f
+sudo systemctl restart eink-dashboard
+sudo systemctl stop eink-dashboard
+```
+
+To remove the service:
+
+```bash
+./systemd/uninstall.sh
+```

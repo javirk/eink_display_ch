@@ -1,0 +1,19 @@
+[Unit]
+Description=e-Ink Dashboard
+After=network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@WORKDIR@
+Environment=PYTHONUNBUFFERED=1
+ExecStart="@PYTHON@" "@EXEC_MAIN@" "@PRESET@"
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

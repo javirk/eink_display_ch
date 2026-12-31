@@ -147,10 +147,10 @@ class TransportSection(Section):
         if self.last_attempt_time is None:
             return True
         interval = self.refresh_interval if self.available else self.retry_interval
-        return datetime.datetime.now() - self.last_attempt_time >= interval
+        return time.monotonic() - self.last_attempt_time >= interval.total_seconds()
 
     def update_data(self):
-        self.last_attempt_time = datetime.datetime.now()
+        self.last_attempt_time = time.monotonic()
         try:
             self.fill_ids()
             updated_data = {}

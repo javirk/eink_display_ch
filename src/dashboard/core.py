@@ -113,15 +113,17 @@ class Dashboard:
         self.partial_refresh_count = 0
         self.is_sleeping = True
 
-    def wake_up(self, now: datetime | None = None):
+    def wake_up(self, now: datetime | None = None, stop_event=None):
         print("Waking up from sleep mode")
         self.partial_refresh_count = 0
         if not self._initialized:
-            self.init_all(now=now)
+            self.init_all(now=now, stop_event=stop_event)
             return
 
         self.framebuffer = self.background.copy()
         for section in self.sections:
+            if stop_event is not None and stop_event.is_set():
+                return
             section.region = None
             try:
                 section.update_data()
@@ -131,16 +133,23 @@ class Dashboard:
                 )
             section.draw(self.framebuffer)
 
+        if stop_event is not None and stop_event.is_set():
+            return
+
         self.full_refresh()
         self.is_sleeping = False
 
-    def init_all(self, now: datetime | None = None):
+    def init_all(self, now: datetime | None = None, stop_event=None):
+        if stop_event is not None and stop_event.is_set():
+            return
         if self.is_sleep_time(now):
             self.enter_sleep()
             return
 
         self.framebuffer = self.background.copy()
         for section in self.sections:
+            if stop_event is not None and stop_event.is_set():
+                return
             section.region = None
             try:
                 section.init_section()
@@ -150,23 +159,30 @@ class Dashboard:
                 )
             section.draw(self.framebuffer)
 
+        if stop_event is not None and stop_event.is_set():
+            return
+
         self._initialized = True
         self.is_sleeping = False
         self.partial_refresh_count = 0
         self.full_refresh()
 
-    def update(self, now: datetime | None = None):
+    def update(self, now: datetime | None = None, stop_event=None):
+        if stop_event is not None and stop_event.is_set():
+            return
         if self.is_sleep_time(now):
             self.enter_sleep()
             return
 
         if self.is_sleeping:
-            self.wake_up(now=now)
+            self.wake_up(now=now, stop_event=stop_event)
             return
 
         changed_regions = []
 
         for section in self.sections:
+            if stop_event is not None and stop_event.is_set():
+                return
             if section.needs_refresh():
                 previous_region = section.region
                 if previous_region is not None:
@@ -190,11 +206,13 @@ class Dashboard:
                 else:
                     # A section without measurable bounds cannot be sent as a
                     # partial update. Its changes are already in the framebuffer.
+                    if stop_event is not None and stop_event.is_set():
+                        return
                     self.full_refresh()
                     self.partial_refresh_count = 0
                     return
 
-        if not changed_regions:
+        if not changed_regions or (stop_event is not None and stop_event.is_set()):
             return
 
         if self.partial_refresh_count >= self.max_partial_refreshes:
@@ -237,6 +255,10 @@ class Dashboard:
         return crop, (x0, y0, x1, y1)
 
     def partial_update(self, regions):
+        if self.debug:
+            self.save_buffer()
+            return
+
         # Combine regions into one bounding rectangle
         x0 = min(r[0] for r in regions)
         y0 = min(r[1] for r in regions)
