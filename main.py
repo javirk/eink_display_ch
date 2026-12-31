@@ -40,7 +40,7 @@ def main(
         dashboard.update(stop_event=stop_event)
 
 
-if __name__ == '__main__':
+def cli():
     parser = argparse.ArgumentParser(description="Run the e-ink dashboard.")
     parser.add_argument(
         "preset",
@@ -95,3 +95,7 @@ if __name__ == '__main__':
                 epdcfg.module_exit()
             except Exception:
                 pass
+
+
+if __name__ == '__main__':
+    cli()

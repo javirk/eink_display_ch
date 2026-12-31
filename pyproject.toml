@@ -1,10 +1,26 @@
 [project]
 name = "dashboard"
 version = "0.1.0"
-description = "Add your description here"
+description = "Raspberry Pi e-ink dashboard for Swiss weather and public transport"
 requires-python = ">=3.13"
 dependencies = [
     "betterepd7in5>=0.2.1",
     "pillow>=13.0.0",
     "pyyaml>=6.0",
 ]
+
+[project.scripts]
+main = "main:cli"
+clear = "clear:main"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["main", "clear"]
+packages = ["src", "src.dashboard"]
+
+[tool.uv]
+# Use system python3-numpy (via --system-site-packages) to avoid compiling numpy on Raspberry Pi
+exclude-dependencies = ["numpy"]
